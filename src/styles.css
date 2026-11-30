@@ -43,49 +43,10 @@ input:focus-visible,
 .emoji-icon {
   display: block;
   flex: none;
+}
+.emoji-icon img {
+  display: block;
   object-fit: contain;
-  animation: emoji-bob 3.8s ease-in-out infinite;
-}
-
-.emoji-icon[data-emoji="history"],
-.emoji-icon[data-emoji="shield"],
-.emoji-icon[data-emoji="document"],
-.emoji-icon[data-emoji="info"],
-.emoji-icon[data-emoji="copy"] {
-  animation-delay: -1s;
-}
-
-.emoji-icon[data-emoji="download"],
-.emoji-icon[data-emoji="warning"],
-.emoji-icon[data-emoji="search"],
-.emoji-icon[data-emoji="close"],
-.emoji-icon[data-emoji="lock"] {
-  animation-delay: -2.1s;
-}
-
-.emoji-icon[data-emoji="mustache"] {
-  animation: none;
-}
-
-.emoji-icon[data-emoji="waiting"] {
-  animation: spin 1.2s linear infinite;
-}
-
-@keyframes emoji-bob {
-  0%,
-  50%,
-  100% {
-    transform: none;
-  }
-  62% {
-    transform: translateY(-2px) scale(1.12);
-  }
-  74% {
-    transform: translateY(1px) scale(0.96);
-  }
-  83% {
-    transform: translateY(-1px) scale(1.04);
-  }
 }
 h1,
 h2,
@@ -420,12 +381,6 @@ p {
 .error-state .button {
   margin-top: 14px;
 }
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 .result-content {
   padding: 16px 22px 22px;
   min-width: 0;

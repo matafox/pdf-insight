@@ -19,16 +19,21 @@ type EmojiName =
   | "warning";
 
 export function EmojiIcon({ name, size }: { name: EmojiName; size: number }) {
+  const asset = `${import.meta.env.BASE_URL}emojis/${name}`;
   return (
-    <img
-      className="emoji-icon"
-      data-emoji={name}
-      src={`${import.meta.env.BASE_URL}emojis/${name}.webp`}
-      width={size}
-      height={size}
-      alt=""
-      aria-hidden="true"
-      draggable={false}
-    />
+    <picture className="emoji-icon" aria-hidden="true">
+      <source
+        media="(prefers-reduced-motion: no-preference)"
+        srcSet={`${asset}-loop.webp`}
+      />
+      <img
+        src={`${asset}.webp`}
+        width={size}
+        height={size}
+        decoding="async"
+        alt=""
+        draggable={false}
+      />
+    </picture>
   );
 }

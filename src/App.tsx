@@ -121,13 +121,9 @@ export function App() {
       >
         <div className="shell site-header-inner">
           <div className="brand">
-            <picture className="brand-icon" aria-hidden="true">
-              <source
-                media="(prefers-reduced-motion: no-preference)"
-                srcSet={`${import.meta.env.BASE_URL}emojis/mustache-loop.webp`}
-              />
+            <span className="brand-icon">
               <EmojiIcon name="mustache" size={33} />
-            </picture>
+            </span>
             PDF Insight
           </div>
           <button
