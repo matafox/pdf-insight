@@ -295,7 +295,7 @@ export function AnalysisPanel({
         <div className="result-state" role="status" aria-live="polite">
           <span className="state-icon" aria-hidden="true">
             {pending ? (
-              <EmojiIcon name="waiting" className="spinner" size={29} />
+              <EmojiIcon name="waiting" size={29} />
             ) : (
               <EmojiIcon name="document" size={31} />
             )}

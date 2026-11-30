@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { requestAnalysis } from "./api/analysis";
 import {
   AnalysisPanel,
@@ -6,7 +6,7 @@ import {
   type Outcome,
 } from "./components/AnalysisPanel";
 import { EmojiIcon } from "./components/EmojiIcon";
-import { HistoryDialog } from "./components/HistoryDialog";
+import { HistoryPanel } from "./components/HistoryPanel";
 import { UploadPanel } from "./components/UploadPanel";
 import { example } from "./lib/example";
 import { readHistory, writeHistory, type History } from "./lib/history";
@@ -19,15 +19,14 @@ export function App() {
   const [history, setHistory] = useState(readHistory);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [storageError, setStorageError] = useState(false);
+  const historyId = useId();
+  const historyButton = useRef<HTMLButtonElement>(null);
   const busy = status.kind === "reading" || status.kind === "analyzing";
 
-  useEffect(() => {
-    if (!historyOpen) return;
-    const dialog = document.querySelector("dialog");
-    const reset = () => setHistoryOpen(false);
-    dialog?.addEventListener("close", reset);
-    return () => dialog?.removeEventListener("close", reset);
-  }, [historyOpen]);
+  function closeHistory() {
+    setHistoryOpen(false);
+    historyButton.current?.focus();
+  }
 
   function updateHistory(next: History) {
     setHistory(next);
@@ -50,6 +49,7 @@ export function App() {
 
   async function analyze() {
     if (!file || busy) return;
+    setHistoryOpen(false);
     setUploadError("");
     setStatus({ kind: "reading" });
 
@@ -110,13 +110,21 @@ export function App() {
 
   return (
     <>
-      <header className="site-header">
+      <header
+        className="site-header"
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && historyOpen) {
+            event.preventDefault();
+            closeHistory();
+          }
+        }}
+      >
         <div className="shell site-header-inner">
           <div className="brand">
             <picture className="brand-icon" aria-hidden="true">
               <source
                 media="(prefers-reduced-motion: no-preference)"
-                srcSet={`${import.meta.env.BASE_URL}emojis/mustache-animated.webp`}
+                srcSet={`${import.meta.env.BASE_URL}emojis/mustache-loop.webp`}
               />
               <EmojiIcon name="mustache" size={33} />
             </picture>
@@ -124,12 +132,36 @@ export function App() {
           </div>
           <button
             type="button"
-            className="button button-white history-button"
+            ref={historyButton}
+            className="button history-button"
             disabled={busy}
-            onClick={() => setHistoryOpen(true)}
+            aria-expanded={historyOpen}
+            aria-controls={historyId}
+            onClick={() => setHistoryOpen((open) => !open)}
           >
             <EmojiIcon name="history" size={17} /> Historia
           </button>
+        </div>
+        <div className="shell">
+          <HistoryPanel
+            id={historyId}
+            open={historyOpen}
+            history={history}
+            onClose={closeHistory}
+            onToggle={(enabled) =>
+              updateHistory({
+                enabled,
+                entries: enabled ? history.entries : [],
+              })
+            }
+            onClear={() =>
+              updateHistory({ enabled: history.enabled, entries: [] })
+            }
+            onOpen={(entry) => {
+              setStatus({ kind: "success", outcome: entry });
+              closeHistory();
+            }}
+          />
         </div>
       </header>
       <main className="shell">
@@ -186,18 +218,6 @@ export function App() {
           przeglądarce.
         </footer>
       </main>
-      {historyOpen && (
-        <HistoryDialog
-          history={history}
-          onToggle={(enabled) =>
-            updateHistory({ enabled, entries: enabled ? history.entries : [] })
-          }
-          onClear={() =>
-            updateHistory({ enabled: history.enabled, entries: [] })
-          }
-          onOpen={(entry) => setStatus({ kind: "success", outcome: entry })}
-        />
-      )}
     </>
   );
 }

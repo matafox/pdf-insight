@@ -18,18 +18,11 @@ type EmojiName =
   | "waiting"
   | "warning";
 
-export function EmojiIcon({
-  name,
-  size,
-  className = "",
-}: {
-  name: EmojiName;
-  size: number;
-  className?: string;
-}) {
+export function EmojiIcon({ name, size }: { name: EmojiName; size: number }) {
   return (
     <img
-      className={`emoji-icon ${className}`}
+      className="emoji-icon"
+      data-emoji={name}
       src={`${import.meta.env.BASE_URL}emojis/${name}.webp`}
       width={size}
       height={size}
