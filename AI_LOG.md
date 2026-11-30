@@ -7,11 +7,11 @@
 
 ## Kluczowe prompty
 
-Pięć poleceń z pracy nad aplikacją przedstawiono w polskiej parafrazie. Dwa z nich przytoczono również w oryginalnej pisowni.
+Pięć poleceń z pracy nad aplikacją przedstawiono w polskiej parafrazie.
 
-1. Przygotuj fikcyjny PDF, na którym można samodzielnie sprawdzić podsumowanie i wynik JSON. Oryginalne polecenie brzmiało „згенеруй мені файл шоб я сам перевірив як це працює”.
+1. Przygotuj fikcyjny PDF, na którym można samodzielnie sprawdzić podsumowanie i wynik JSON.
 2. Sprawdź limit żądań, CORS, informację o przekazywaniu tekstu do AI i miejsce przechowywania klucza API.
-3. Dodaj OCR dla zeskanowanych stron dokumentu. Oryginalne polecenie brzmiało „так додай ocr чи це буде важко ?”.
+3. Dodaj OCR dla zeskanowanych stron dokumentu.
 4. Wyrównaj wysokość kart wgrywania i wyniku. Długi wynik powinien przewijać się wewnątrz prawej karty.
 5. Porównaj gotowy projekt z briefem i wyjaśnij, jak kod przechodzi od wgrania pliku do eksportu wyniku.
 
