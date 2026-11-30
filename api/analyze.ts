@@ -10,7 +10,12 @@ import { createGeminiAnalyzer, ProviderError } from "./gemini";
 const CHUNK_SIZE = 60_000;
 const MAX_BODY_BYTES = MAX_DOCUMENT_CHARACTERS * 6 + 4_096;
 
-type Settings = { key?: string; model?: string; origin?: string };
+type Settings = {
+  key?: string;
+  model?: string;
+  origin?: string;
+  rateLimit?: () => number;
+};
 type Analyzer = ReturnType<typeof createGeminiAnalyzer>;
 
 export function splitDocument(text: string) {
@@ -136,6 +141,12 @@ export async function handleAnalysis(request: Request, settings: Settings) {
     "application/json"
   ) {
     return error(415, "Wymagany jest format application/json.");
+  }
+
+  const retryAfter = settings.rateLimit?.() ?? 0;
+  if (retryAfter > 0) {
+    cors.set("Retry-After", String(retryAfter));
+    return error(429, "Zbyt wiele żądań. Spróbuj ponownie za chwilę.");
   }
 
   let raw: unknown;

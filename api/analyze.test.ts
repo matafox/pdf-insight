@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { example } from "../src/lib/example";
 import { handleAnalysis, splitDocument } from "./analyze";
+import { createAnalysisRateLimiter } from "./rate-limit";
 
 const origin = "https://test.example";
 const settings = { key: "fake-test-key", origin };
@@ -85,5 +86,26 @@ describe("API analizy", () => {
     const first = "[Strona 1]\n" + "a".repeat(48_000);
     const second = "\n\n[Strona 2]\n" + "b".repeat(23_000);
     expect(splitDocument(first + second)).toEqual([first, second]);
+  });
+
+  it("ogranicza liczbę żądań przed wywołaniem modelu i zachowuje CORS", async () => {
+    const consume = createAnalysisRateLimiter();
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    const limited = { ...settings, rateLimit: () => consume("client", 0) };
+
+    const responses = await Promise.all(
+      Array.from({ length: 8 }, () => handleAnalysis(request({}), limited)),
+    );
+    expect(responses.every((response) => response.status === 400)).toBe(true);
+    const response = await handleAnalysis(request(), limited);
+
+    expect(response.status).toBe(429);
+    expect(response.headers.get("retry-after")).toBe("60");
+    expect(response.headers.get("access-control-allow-origin")).toBe(origin);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(consume("another-client", 0)).toBe(0);
+    expect(consume("client", 59_900)).toBe(1);
+    expect(consume("client", 60_000)).toBe(0);
   });
 });

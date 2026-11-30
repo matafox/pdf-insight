@@ -19,7 +19,7 @@ Historię można włączyć w menu **Historia**. Przeglądarka przechowuje do pi
 ## Architektura
 
 - React, TypeScript w trybie strict oraz Vite tworzą statyczny frontend. PDF.js odczytuje warstwę tekstową we własnym workerze. Vite umieszcza jego adres pod ścieżką repozytorium podczas budowania GitHub Pages.
-- Funkcja Netlify przyjmuje JSON z tekstem i weryfikuje pochodzenie, rozmiar oraz pola żądania. Netlify ogranicza częstotliwość wywołań funkcji do ośmiu żądań na minutę dla danego IP i domeny.
+- Funkcja Netlify przyjmuje JSON z tekstem i weryfikuje pochodzenie, rozmiar oraz pola żądania. Reguła Netlify ogranicza wywołania do ośmiu żądań na minutę dla danego IP i domeny. Każda instancja funkcji dodatkowo stosuje ten limit od razu, przed wysłaniem tekstu do Gemini.
 - Proxy wywołuje Gemini z kluczem runtime. Instrukcje systemowe i tekst PDF trafiają do osobnych pól zapytania. Model otrzymuje schemat JSON. Serwer dodatkowo waliduje wynik Zodem, jednokrotnie ponawia nieprawidłowy wynik i wpisuje nazwę pliku oraz liczbę stron z PDF. Przeglądarka ponownie waliduje odpowiedź przed wyświetleniem.
 - Tekst dłuższy niż 60 000 znaków jest dzielony przy granicach stron lub wierszy. API analizuje fragmenty równolegle, a potem scala wyniki. Jedno żądanie ma wspólny limit czasu dla wszystkich wywołań.
 - GitHub Actions uruchamia ESLint, kontrolę formatowania, Vitest i kompilację TypeScript/Vite, po czym wdraża statyczne pliki na GitHub Pages.
