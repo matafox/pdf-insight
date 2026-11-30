@@ -1,6 +1,6 @@
 :root {
   font-family:
-    Inter,
+    "Inter Variable",
     -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
@@ -40,10 +40,10 @@ input:focus-visible,
   outline: 3px solid #6250ce;
   outline-offset: 3px;
 }
-button > svg,
-p > svg,
-footer > svg {
-  flex: 0 0 auto;
+.emoji-icon {
+  display: block;
+  flex: none;
+  object-fit: contain;
 }
 h1,
 h2,
@@ -77,11 +77,11 @@ p {
 .brand-icon {
   display: grid;
   place-items: center;
-  color: #fff;
-  background: var(--accent);
-  border-radius: 10px;
-  width: 37px;
-  height: 37px;
+  background: var(--lavender);
+  border-radius: 12px;
+  width: 41px;
+  height: 41px;
+  flex: none;
 }
 
 .intro {
@@ -137,7 +137,6 @@ p {
   display: grid;
   place-items: center;
   background: var(--lavender);
-  color: var(--accent);
   border-radius: 11px;
   width: 41px;
   height: 41px;
@@ -163,7 +162,6 @@ p {
   border-color: var(--accent);
 }
 .drop-icon {
-  color: var(--accent);
   background: #ede9ff;
   border: 1px solid #e2dbfd;
   border-radius: 14px;
@@ -264,8 +262,7 @@ p {
   font-size: 12px;
   line-height: 1.52;
 }
-.privacy-note svg {
-  color: var(--accent);
+.privacy-note .emoji-icon {
   margin-top: 1px;
 }
 .selected-file {
@@ -347,7 +344,6 @@ p {
   display: grid;
   place-items: center;
   border: 1px solid #e2ddfa;
-  color: #5b4cb2;
   background: #f1eefc;
   border-radius: 20px;
   margin-bottom: 16px;
@@ -365,7 +361,6 @@ p {
   line-height: 1.55;
 }
 .error-state .state-icon {
-  color: #a82635;
   background: #fff2f3;
   border-color: #f1d4d8;
 }
@@ -392,8 +387,7 @@ p {
   color: var(--accent);
   margin: 3px 0 13px;
 }
-.document-heading svg {
-  flex: none;
+.document-heading .emoji-icon {
   margin-top: 1px;
 }
 .document-heading h3 {
@@ -545,10 +539,6 @@ p {
   margin-block: 27px 31px;
   font-size: 12px;
 }
-.shell-footer svg {
-  color: #6254b6;
-}
-
 .history-dialog {
   width: min(460px, calc(100% - 28px));
   border: 1px solid var(--line);
@@ -570,9 +560,6 @@ p {
   gap: 7px;
   align-items: center;
   font-size: 17px;
-}
-.history-head h2 svg {
-  color: var(--accent);
 }
 .history-toggle {
   display: flex;

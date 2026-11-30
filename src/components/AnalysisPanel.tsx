@@ -1,16 +1,6 @@
-import {
-  Check,
-  Clipboard,
-  Download,
-  FileSearch,
-  FileText,
-  Info,
-  LoaderCircle,
-  RotateCcw,
-  TriangleAlert,
-} from "lucide-react";
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { type Analysis } from "../lib/schema";
+import { EmojiIcon } from "./EmojiIcon";
 
 export type Outcome = {
   result: Analysis;
@@ -144,11 +134,12 @@ function ResultView({
     <div className="result-content">
       {sample && (
         <p className="inline-note">
-          <Info size={16} /> Przykładowy wynik fikcyjnej oferty.
+          <EmojiIcon name="info" size={16} /> Przykładowy wynik fikcyjnej
+          oferty.
         </p>
       )}
       <div className="document-heading">
-        <FileText size={20} aria-hidden="true" />
+        <EmojiIcon name="document" size={20} />
         <div>
           <h3>{document.title ?? document.fileName}</h3>
           <p>
@@ -165,7 +156,7 @@ function ResultView({
       </div>
       {unreadablePages.length > 0 && (
         <p className="inline-note scan-note">
-          <TriangleAlert size={17} aria-hidden="true" />
+          <EmojiIcon name="warning" size={17} />
           <span>
             Strony bez tekstu zostały pominięte (
             {unreadablePages.slice(0, 12).join(", ")}
@@ -208,7 +199,7 @@ function ResultView({
           className="button button-white button-compact"
           onClick={() => onDownload(result)}
         >
-          <Download size={15} aria-hidden="true" /> Pobierz JSON
+          <EmojiIcon name="download" size={15} /> Pobierz JSON
         </button>
       </div>
       <div
@@ -229,11 +220,10 @@ function ResultView({
                   setCopy((await onCopy(result)) ? "copied" : "error")
                 }
               >
-                {copy === "copied" ? (
-                  <Check size={15} />
-                ) : (
-                  <Clipboard size={15} />
-                )}{" "}
+                <EmojiIcon
+                  name={copy === "copied" ? "check" : "copy"}
+                  size={15}
+                />{" "}
                 {copy === "copied" ? "Skopiowano" : "Kopiuj JSON"}
               </button>
               {copy === "error" && (
@@ -272,7 +262,7 @@ export function AnalysisPanel({
     >
       <div className="card-heading results-heading">
         <span className="square-icon" aria-hidden="true">
-          <FileSearch size={19} />
+          <EmojiIcon name="search" size={22} />
         </span>
         <div>
           <h2 id="results-heading">Wynik analizy</h2>
@@ -289,7 +279,7 @@ export function AnalysisPanel({
       ) : status.kind === "error" ? (
         <div className="result-state error-state" role="alert">
           <span className="state-icon" aria-hidden="true">
-            <TriangleAlert size={26} />
+            <EmojiIcon name="warning" size={29} />
           </span>
           <h3>Nie udało się przeanalizować PDF</h3>
           <p>{status.message}</p>
@@ -298,16 +288,16 @@ export function AnalysisPanel({
             className="button button-white"
             onClick={onRetry}
           >
-            <RotateCcw size={16} /> Spróbuj ponownie
+            <EmojiIcon name="retry" size={16} /> Spróbuj ponownie
           </button>
         </div>
       ) : (
         <div className="result-state" role="status" aria-live="polite">
           <span className="state-icon" aria-hidden="true">
             {pending ? (
-              <LoaderCircle className="spinner" size={29} />
+              <EmojiIcon name="waiting" className="spinner" size={29} />
             ) : (
-              <FileText size={29} />
+              <EmojiIcon name="document" size={31} />
             )}
           </span>
           <h3>

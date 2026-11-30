@@ -1,12 +1,5 @@
-import {
-  ArrowRight,
-  FileText,
-  FileUp,
-  LockKeyhole,
-  Sparkles,
-  X,
-} from "lucide-react";
 import { useRef, useState, type DragEvent } from "react";
+import { EmojiIcon } from "./EmojiIcon";
 
 type Props = {
   file: File | null;
@@ -40,7 +33,7 @@ export function UploadPanel({
     <section className="card upload-card" aria-labelledby="upload-heading">
       <div className="card-heading">
         <span className="square-icon" aria-hidden="true">
-          <FileUp size={19} />
+          <EmojiIcon name="upload" size={21} />
         </span>
         <div>
           <h2 id="upload-heading">Wgraj dokument</h2>
@@ -65,7 +58,7 @@ export function UploadPanel({
         }}
       >
         <span className="drop-icon" aria-hidden="true">
-          <FileUp size={24} />
+          <EmojiIcon name="upload" size={26} />
         </span>
         <strong>Przeciągnij i upuść PDF</strong>
         <span className="drop-hint">lub wybierz plik z urządzenia</span>
@@ -93,7 +86,7 @@ export function UploadPanel({
 
       {file && (
         <div className="selected-file">
-          <FileText size={18} aria-hidden="true" />
+          <EmojiIcon name="document" size={18} />
           <div>
             <strong title={file.name}>{file.name}</strong>
             <span>
@@ -110,13 +103,13 @@ export function UploadPanel({
             onClick={onClear}
             aria-label="Usuń wybrany plik"
           >
-            <X size={17} />
+            <EmojiIcon name="close" size={17} />
           </button>
         </div>
       )}
 
       <p className="privacy-note">
-        <LockKeyhole size={16} aria-hidden="true" />
+        <EmojiIcon name="lock" size={16} />
         <span>
           PDF jest odczytywany w przeglądarce. Po rozpoczęciu analizy jego tekst
           trafia do Google Gemini.
@@ -129,7 +122,7 @@ export function UploadPanel({
         disabled={!file || busy}
         onClick={onAnalyze}
       >
-        <Sparkles size={17} aria-hidden="true" />{" "}
+        <EmojiIcon name="sparkles" size={17} />{" "}
         {busy ? "Analiza w toku…" : "Analizuj dokument"}
       </button>
       <button
@@ -138,7 +131,7 @@ export function UploadPanel({
         disabled={busy}
         onClick={onExample}
       >
-        Zobacz przykładowy wynik <ArrowRight size={15} aria-hidden="true" />
+        Zobacz przykładowy wynik <EmojiIcon name="arrow-right" size={15} />
       </button>
     </section>
   );

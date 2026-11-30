@@ -1,4 +1,3 @@
-import { Clock3, FileScan, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { requestAnalysis } from "./api/analysis";
 import {
@@ -6,6 +5,7 @@ import {
   type AnalysisStatus,
   type Outcome,
 } from "./components/AnalysisPanel";
+import { EmojiIcon } from "./components/EmojiIcon";
 import { HistoryDialog } from "./components/HistoryDialog";
 import { UploadPanel } from "./components/UploadPanel";
 import { example } from "./lib/example";
@@ -113,9 +113,13 @@ export function App() {
       <header className="site-header">
         <div className="shell site-header-inner">
           <div className="brand">
-            <span className="brand-icon">
-              <FileScan size={22} aria-hidden="true" />
-            </span>
+            <picture className="brand-icon" aria-hidden="true">
+              <source
+                media="(prefers-reduced-motion: no-preference)"
+                srcSet={`${import.meta.env.BASE_URL}emojis/mustache-animated.webp`}
+              />
+              <EmojiIcon name="mustache" size={33} />
+            </picture>
             PDF Insight
           </div>
           <button
@@ -124,7 +128,7 @@ export function App() {
             disabled={busy}
             onClick={() => setHistoryOpen(true)}
           >
-            <Clock3 size={17} aria-hidden="true" /> Historia
+            <EmojiIcon name="history" size={17} /> Historia
           </button>
         </div>
       </header>
@@ -178,8 +182,8 @@ export function App() {
           </p>
         )}
         <footer className="shell-footer">
-          <ShieldCheck size={16} aria-hidden="true" /> Plik źródłowy pozostaje w
-          Twojej przeglądarce.
+          <EmojiIcon name="shield" size={16} /> Plik źródłowy pozostaje w Twojej
+          przeglądarce.
         </footer>
       </main>
       {historyOpen && (

@@ -6,6 +6,8 @@ PDF Insight odczytuje dokument PDF w przeglądarce. Gemini tworzy podsumowanie w
 
 ![PDF Insight z wynikiem analizy przykładowej oferty](docs/pdf-insight.jpg)
 
+Interfejs używa kroju Inter i grafik z pakietu [News Emoji](https://t.me/addemoji/NewsEmoji).
+
 ## Użycie
 
 1. Przeciągnij PDF do pola wgrywania albo wybierz plik z urządzenia. Limit wynosi 10 MB.

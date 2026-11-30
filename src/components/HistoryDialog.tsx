@@ -1,6 +1,6 @@
-import { Clock3, FileText, Trash2, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { type History } from "../lib/history";
+import { EmojiIcon } from "./EmojiIcon";
 
 export function HistoryDialog({
   history,
@@ -25,7 +25,7 @@ export function HistoryDialog({
     >
       <div className="history-head">
         <h2 id="history-title">
-          <Clock3 size={20} /> Historia analiz
+          <EmojiIcon name="history" size={20} /> Historia analiz
         </h2>
         <form method="dialog">
           <button
@@ -33,7 +33,7 @@ export function HistoryDialog({
             className="icon-button"
             aria-label="Zamknij historię"
           >
-            <X size={20} />
+            <EmojiIcon name="close" size={20} />
           </button>
         </form>
       </div>
@@ -61,7 +61,7 @@ export function HistoryDialog({
                     dialog.current?.close();
                   }}
                 >
-                  <FileText size={17} aria-hidden="true" />
+                  <EmojiIcon name="document" size={17} />
                   <span>
                     {entry.result.document.title ??
                       entry.result.document.fileName}
@@ -78,7 +78,7 @@ export function HistoryDialog({
             className="button button-white button-compact"
             onClick={onClear}
           >
-            <Trash2 size={15} /> Wyczyść historię
+            <EmojiIcon name="trash" size={15} /> Wyczyść historię
           </button>
         </>
       )}
