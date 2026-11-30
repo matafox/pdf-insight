@@ -4,12 +4,13 @@ import { EmojiIcon } from "./EmojiIcon";
 
 export type Outcome = {
   result: Analysis;
+  ocrPages: number[];
   unreadablePages: number[];
   sample?: boolean;
 };
 export type AnalysisStatus =
   | { kind: "idle" }
-  | { kind: "reading" }
+  | { kind: "reading"; ocr?: { page: number; total: number } }
   | { kind: "analyzing" }
   | { kind: "error"; message: string }
   | { kind: "success"; outcome: Outcome };
@@ -115,7 +116,7 @@ function ResultView({
   const [tab, setTab] = useState<"summary" | "json">("summary");
   const [copy, setCopy] = useState<"idle" | "copied" | "error">("idle");
   const tabsId = useId();
-  const { result, unreadablePages, sample } = outcome;
+  const { result, ocrPages, unreadablePages, sample } = outcome;
   const document = result.document;
   const json = JSON.stringify(result, null, 2);
 
@@ -139,7 +140,7 @@ function ResultView({
         </p>
       )}
       <div className="document-heading">
-        <EmojiIcon name="document" size={20} />
+        <EmojiIcon name="document" size={20} animated={false} />
         <div>
           <h3>{document.title ?? document.fileName}</h3>
           <p>
@@ -154,11 +155,21 @@ function ResultView({
           </p>
         </div>
       </div>
+      {ocrPages.length > 0 && (
+        <p className="inline-note">
+          <EmojiIcon name="search" size={17} />
+          <span>
+            {ocrPages.length === 1
+              ? `OCR odczytał skan na stronie ${ocrPages[0]}.`
+              : `OCR odczytał skany na stronach ${ocrPages.slice(0, 12).join(", ")}${ocrPages.length > 12 ? "…" : ""}.`}
+          </span>
+        </p>
+      )}
       {unreadablePages.length > 0 && (
         <p className="inline-note scan-note">
           <EmojiIcon name="warning" size={17} />
           <span>
-            Strony bez tekstu zostały pominięte (
+            Pominięto strony, których tekstu nie udało się odczytać (
             {unreadablePages.slice(0, 12).join(", ")}
             {unreadablePages.length > 12 ? "…" : ""}).
           </span>
@@ -203,6 +214,8 @@ function ResultView({
         </button>
       </div>
       <div
+        key={tab}
+        className="result-scroll"
         id={`${tabsId}-panel`}
         role="tabpanel"
         aria-labelledby={`${tabsId}-${tab}`}
@@ -254,6 +267,7 @@ export function AnalysisPanel({
   onDownload: (result: Analysis) => void;
 }) {
   const pending = status.kind === "reading" || status.kind === "analyzing";
+  const ocr = status.kind === "reading" ? status.ocr : undefined;
   return (
     <section
       className="card results-card"
@@ -301,18 +315,22 @@ export function AnalysisPanel({
             )}
           </span>
           <h3>
-            {status.kind === "reading"
-              ? "Odczytujemy PDF"
-              : status.kind === "analyzing"
-                ? "Analizujemy treść"
-                : "Tutaj pojawi się wynik"}
+            {ocr
+              ? "Rozpoznajemy tekst ze skanu"
+              : status.kind === "reading"
+                ? "Odczytujemy PDF"
+                : status.kind === "analyzing"
+                  ? "Analizujemy treść"
+                  : "Tutaj pojawi się wynik"}
           </h3>
           <p>
-            {status.kind === "reading"
-              ? "Trwa odczyt warstwy tekstowej dokumentu."
-              : status.kind === "analyzing"
-                ? "Gemini przygotowuje podsumowanie i dane."
-                : "Wybierz PDF i uruchom analizę, aby zobaczyć podsumowanie i dane do pobrania."}
+            {ocr
+              ? `OCR odczytuje stronę ${ocr.page} z ${ocr.total} w przeglądarce.`
+              : status.kind === "reading"
+                ? "Trwa odczyt warstwy tekstowej dokumentu."
+                : status.kind === "analyzing"
+                  ? "Gemini przygotowuje podsumowanie i dane."
+                  : "Wybierz PDF i uruchom analizę, aby zobaczyć podsumowanie i dane do pobrania."}
           </p>
         </div>
       )}

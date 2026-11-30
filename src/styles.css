@@ -339,6 +339,7 @@ p {
   flex-direction: column;
 }
 .results-heading {
+  flex: none;
   padding: 22px;
   border-bottom: 1px solid #edf0f6;
 }
@@ -382,8 +383,53 @@ p {
   margin-top: 14px;
 }
 .result-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   padding: 16px 22px 22px;
   min-width: 0;
+  min-height: 0;
+}
+.result-content > :not(.result-scroll) {
+  flex-shrink: 0;
+}
+.result-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-inline-end: 7px;
+  scrollbar-gutter: stable;
+}
+.result-scroll:focus-visible {
+  outline-offset: -2px;
+}
+.result-scroll,
+.json-container pre {
+  scrollbar-width: thin;
+  scrollbar-color: #9080bd #f5f3fb;
+}
+@supports selector(::-webkit-scrollbar) {
+  .result-scroll,
+  .json-container pre {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+  .result-scroll::-webkit-scrollbar,
+  .json-container pre::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  .result-scroll::-webkit-scrollbar-track,
+  .json-container pre::-webkit-scrollbar-track {
+    background: #f5f3fb;
+    border-radius: 8px;
+  }
+  .result-scroll::-webkit-scrollbar-thumb,
+  .json-container pre::-webkit-scrollbar-thumb {
+    background: #9080bd;
+    border-radius: 8px;
+  }
 }
 .document-heading {
   display: flex;
@@ -527,8 +573,7 @@ p {
 .json-container pre {
   margin: 0;
   padding: 13px;
-  max-height: 430px;
-  overflow: auto;
+  overflow-x: auto;
   font-size: 12px;
   line-height: 1.6;
   color: #2a2753;
@@ -561,12 +606,8 @@ p {
   overflow: hidden;
 }
 .history-panel {
-  margin: 2px 0 14px;
-  border: 1px solid #e6e2f7;
-  border-radius: 17px;
-  background: #faf9ff;
   color: var(--ink);
-  padding: 16px 18px;
+  padding: 10px 0 18px;
   transform: translateY(-12px) scale(0.98);
   transform-origin: top right;
   transition: transform 360ms cubic-bezier(0.22, 0.75, 0.24, 1);
@@ -620,7 +661,7 @@ p {
   font-size: 12px;
 }
 .history-list button:hover {
-  background: #f5f3ff;
+  background: #f7f8fc;
 }
 .history-list button span {
   flex: 1;
@@ -629,6 +670,16 @@ p {
 .history-list time {
   color: var(--muted);
   white-space: nowrap;
+}
+
+@media (min-width: 731px) {
+  .results-card {
+    contain: size;
+  }
+  .result-state {
+    min-height: 0;
+    overflow-y: auto;
+  }
 }
 
 @media (max-width: 730px) {
@@ -654,6 +705,9 @@ p {
   }
   .result-content {
     padding-inline: 17px;
+  }
+  .result-scroll {
+    max-block-size: min(54svh, 29rem);
   }
   .result-state {
     min-height: 214px;

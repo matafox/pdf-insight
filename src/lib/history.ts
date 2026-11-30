@@ -5,6 +5,7 @@ const entrySchema = z.object({
   id: z.string(),
   savedAt: z.string(),
   result: analysisSchema,
+  ocrPages: z.array(z.number().int().positive()).default([]),
   unreadablePages: z.array(z.number().int().positive()),
 });
 

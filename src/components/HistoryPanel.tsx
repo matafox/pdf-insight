@@ -32,7 +32,7 @@ export function HistoryPanel({
               aria-label="Zamknij historię"
               onClick={onClose}
             >
-              <EmojiIcon name="close" size={18} />
+              <EmojiIcon name="close" size={18} animated={false} />
             </button>
           </div>
           <label className="history-toggle">
@@ -53,7 +53,7 @@ export function HistoryPanel({
                 {history.entries.map((entry) => (
                   <li key={entry.id}>
                     <button type="button" onClick={() => onOpen(entry)}>
-                      <EmojiIcon name="document" size={17} />
+                      <EmojiIcon name="document" size={17} animated={false} />
                       <span>
                         {entry.result.document.title ??
                           entry.result.document.fileName}

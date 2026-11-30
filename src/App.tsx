@@ -55,10 +55,13 @@ export function App() {
 
     try {
       const { extractPdf } = await import("./lib/pdf");
-      const { unreadablePages, ...input } = await extractPdf(file);
+      const { ocrPages, unreadablePages, ...input } = await extractPdf(
+        file,
+        (ocr) => setStatus({ kind: "reading", ocr }),
+      );
       setStatus({ kind: "analyzing" });
       const result = await requestAnalysis(input);
-      const outcome: Outcome = { result, unreadablePages };
+      const outcome: Outcome = { result, ocrPages, unreadablePages };
       setStatus({ kind: "success", outcome });
       if (history.enabled) {
         updateHistory({
@@ -135,7 +138,7 @@ export function App() {
             aria-controls={historyId}
             onClick={() => setHistoryOpen((open) => !open)}
           >
-            <EmojiIcon name="history" size={17} /> Historia
+            <EmojiIcon name="history" size={17} animated={false} /> Historia
           </button>
         </div>
         <div className="shell">
@@ -169,34 +172,29 @@ export function App() {
           </p>
         </div>
         <div className="workspace">
-          <div>
-            <UploadPanel
-              file={file}
-              busy={busy}
-              onSelect={selectFile}
-              onClear={() => {
-                setFile(null);
-                setStatus({ kind: "idle" });
-                setUploadError("");
-              }}
-              onAnalyze={() => void analyze()}
-              onExample={() =>
-                setStatus({
-                  kind: "success",
-                  outcome: {
-                    result: example,
-                    unreadablePages: [],
-                    sample: true,
-                  },
-                })
-              }
-            />
-            {uploadError && (
-              <p className="upload-error" role="alert">
-                {uploadError}
-              </p>
-            )}
-          </div>
+          <UploadPanel
+            file={file}
+            busy={busy}
+            error={uploadError}
+            onSelect={selectFile}
+            onClear={() => {
+              setFile(null);
+              setStatus({ kind: "idle" });
+              setUploadError("");
+            }}
+            onAnalyze={() => void analyze()}
+            onExample={() =>
+              setStatus({
+                kind: "success",
+                outcome: {
+                  result: example,
+                  ocrPages: [],
+                  unreadablePages: [],
+                  sample: true,
+                },
+              })
+            }
+          />
           <AnalysisPanel
             status={status}
             onRetry={() => void analyze()}

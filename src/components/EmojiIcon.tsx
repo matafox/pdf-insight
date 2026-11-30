@@ -18,14 +18,24 @@ type EmojiName =
   | "waiting"
   | "warning";
 
-export function EmojiIcon({ name, size }: { name: EmojiName; size: number }) {
+export function EmojiIcon({
+  name,
+  size,
+  animated = true,
+}: {
+  name: EmojiName;
+  size: number;
+  animated?: boolean;
+}) {
   const asset = `${import.meta.env.BASE_URL}emojis/${name}`;
   return (
     <picture className="emoji-icon" aria-hidden="true">
-      <source
-        media="(prefers-reduced-motion: no-preference)"
-        srcSet={`${asset}-loop.webp`}
-      />
+      {animated && (
+        <source
+          media="(prefers-reduced-motion: no-preference)"
+          srcSet={`${asset}-loop.webp`}
+        />
+      )}
       <img
         src={`${asset}.webp`}
         width={size}

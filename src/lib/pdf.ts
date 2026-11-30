@@ -4,18 +4,40 @@ import { MAX_DOCUMENT_CHARACTERS, type AnalysisRequest } from "./schema";
 
 GlobalWorkerOptions.workerSrc = workerUrl;
 
-export type ExtractedPdf = AnalysisRequest & { unreadablePages: number[] };
+export type ExtractedPdf = AnalysisRequest & {
+  ocrPages: number[];
+  unreadablePages: number[];
+};
 
-export async function extractPdf(file: File): Promise<ExtractedPdf> {
+function normalizeText(text: string) {
+  return text
+    .replace(/[^\S\n]+/g, " ")
+    .replace(/ *\n */g, "\n")
+    .trim();
+}
+
+const hasText = (text: string) => /[\p{L}\p{N}]/u.test(text);
+
+export async function extractPdf(
+  file: File,
+  onOcrPage?: (ocr: { page: number; total: number }) => void,
+): Promise<ExtractedPdf> {
   const data = new Uint8Array(await file.arrayBuffer());
   const header = new TextDecoder().decode(data.subarray(0, 1024));
   if (!header.includes("%PDF-"))
     throw new Error("Plik nie jest prawidłowym dokumentem PDF.");
 
-  const task = getDocument({ data });
+  const wasmUrl = new URL(
+    `${import.meta.env.BASE_URL}pdf-wasm/`,
+    window.location.href,
+  ).href;
+  const task = getDocument({ data, wasmUrl });
   const unreadablePages: number[] = [];
+  const ocrPages: number[] = [];
   const sections: string[] = [];
   let length = 0;
+  let ocr: ReturnType<typeof import("./ocr").createPageOcr> | undefined;
+  let ocrFailed = false;
 
   try {
     const pdf = await task.promise;
@@ -25,16 +47,28 @@ export async function extractPdf(file: File): Promise<ExtractedPdf> {
       const page = await pdf.getPage(number);
       try {
         const content = await page.getTextContent();
-        const text = content.items
-          .map((item) =>
-            "str" in item ? item.str + (item.hasEOL ? "\n" : " ") : "",
-          )
-          .join("")
-          .replace(/[^\S\n]+/g, " ")
-          .replace(/ *\n */g, "\n")
-          .trim();
+        let text = normalizeText(
+          content.items
+            .map((item) =>
+              "str" in item ? item.str + (item.hasEOL ? "\n" : " ") : "",
+            )
+            .join(""),
+        );
 
-        if (!/[\p{L}\p{N}]/u.test(text)) {
+        if (!hasText(text)) {
+          onOcrPage?.({ page: number, total: pdf.numPages });
+          try {
+            ocr ??= import("./ocr").then(({ createPageOcr }) =>
+              createPageOcr(),
+            );
+            text = normalizeText(await (await ocr).recognize(page));
+            if (hasText(text)) ocrPages.push(number);
+          } catch {
+            ocrFailed = true;
+          }
+        }
+
+        if (!hasText(text)) {
           unreadablePages.push(number);
           continue;
         }
@@ -53,13 +87,16 @@ export async function extractPdf(file: File): Promise<ExtractedPdf> {
     }
     if (sections.length === 0) {
       throw new Error(
-        "PDF nie ma warstwy tekstowej. Wybierz plik z tekstem, który można zaznaczyć.",
+        ocrFailed
+          ? "Nie udało się odczytać skanu przez OCR. Spróbuj ponownie lub wybierz wyraźniejszy PDF."
+          : "Nie znaleziono czytelnego tekstu. Wybierz wyraźniejszy skan lub PDF z warstwą tekstową.",
       );
     }
     return {
       fileName: file.name,
       pages: pdf.numPages,
       text: sections.join("\n\n"),
+      ocrPages,
       unreadablePages,
     };
   } catch (error) {
@@ -72,6 +109,7 @@ export async function extractPdf(file: File): Promise<ExtractedPdf> {
     }
     throw error;
   } finally {
+    if (ocr) await ocr.then((worker) => worker.stop()).catch(() => undefined);
     await task.destroy();
   }
 }

@@ -4,6 +4,7 @@ import { EmojiIcon } from "./EmojiIcon";
 type Props = {
   file: File | null;
   busy: boolean;
+  error: string;
   onSelect: (file: File) => void;
   onClear: () => void;
   onAnalyze: () => void;
@@ -13,6 +14,7 @@ type Props = {
 export function UploadPanel({
   file,
   busy,
+  error,
   onSelect,
   onClear,
   onAnalyze,
@@ -33,7 +35,7 @@ export function UploadPanel({
     <section className="card upload-card" aria-labelledby="upload-heading">
       <div className="card-heading">
         <span className="square-icon" aria-hidden="true">
-          <EmojiIcon name="upload" size={21} />
+          <EmojiIcon name="upload" size={21} animated={false} />
         </span>
         <div>
           <h2 id="upload-heading">Wgraj dokument</h2>
@@ -86,7 +88,7 @@ export function UploadPanel({
 
       {file && (
         <div className="selected-file">
-          <EmojiIcon name="document" size={18} />
+          <EmojiIcon name="document" size={18} animated={false} />
           <div>
             <strong title={file.name}>{file.name}</strong>
             <span>
@@ -103,13 +105,19 @@ export function UploadPanel({
             onClick={onClear}
             aria-label="Usuń wybrany plik"
           >
-            <EmojiIcon name="close" size={17} />
+            <EmojiIcon name="close" size={17} animated={false} />
           </button>
         </div>
       )}
 
+      {error && (
+        <p className="upload-error" role="alert">
+          {error}
+        </p>
+      )}
+
       <p className="privacy-note">
-        <EmojiIcon name="lock" size={16} />
+        <EmojiIcon name="lock" size={16} animated={false} />
         <span>
           PDF jest odczytywany w przeglądarce. Po rozpoczęciu analizy jego tekst
           trafia do Google Gemini.

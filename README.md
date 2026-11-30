@@ -19,6 +19,7 @@ Historię można włączyć w menu **Historia**. Przeglądarka przechowuje do pi
 ## Architektura
 
 - React, TypeScript w trybie strict oraz Vite tworzą statyczny frontend. PDF.js odczytuje warstwę tekstową we własnym workerze. Vite umieszcza jego adres pod ścieżką repozytorium podczas budowania GitHub Pages.
+- Tesseract.js rozpoznaje tekst na stronach bez warstwy tekstowej w przeglądarce. Te strony są renderowane lokalnie z PDF, a do API trafia odczytany tekst.
 - Funkcja Netlify przyjmuje JSON z tekstem i weryfikuje pochodzenie, rozmiar oraz pola żądania. Reguła Netlify ogranicza wywołania do ośmiu żądań na minutę dla danego IP i domeny. Każda instancja funkcji dodatkowo stosuje ten limit od razu, przed wysłaniem tekstu do Gemini.
 - Proxy wywołuje Gemini z kluczem runtime. Instrukcje systemowe i tekst PDF trafiają do osobnych pól zapytania. Model otrzymuje schemat JSON. Serwer dodatkowo waliduje wynik Zodem, jednokrotnie ponawia nieprawidłowy wynik i wpisuje nazwę pliku oraz liczbę stron z PDF. Przeglądarka ponownie waliduje odpowiedź przed wyświetleniem.
 - Tekst dłuższy niż 60 000 znaków jest dzielony przy granicach stron lub wierszy. API analizuje fragmenty równolegle, a potem scala wyniki. Jedno żądanie ma wspólny limit czasu dla wszystkich wywołań.
@@ -62,6 +63,6 @@ Połącz repozytorium z Netlify i dodaj sekret w zakresie Functions. Ustaw w Git
 
 ## Ograniczenia
 
-- Skan bez warstwy tekstowej jest pomijany i oznaczany w wyniku. Dokument zawierający wyłącznie skany wymaga rozpoznania tekstu przed wgraniem.
+- OCR obsługuje język polski i angielski. Jego czas zależy od liczby zeskanowanych stron i urządzenia. Strony, których tekstu nie udało się rozpoznać, są oznaczane w wyniku.
 - Analiza obsługuje do 320 000 znaków odczytanego tekstu. Czas zależy od wielkości dokumentu, połączenia i dostępności Gemini.
 - Podsumowanie jest generowane przez model. Schemat sprawdza format, a informacje mające wpływ na decyzje warto porównać z oryginalnym dokumentem.
