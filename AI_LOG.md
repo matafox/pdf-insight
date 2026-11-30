@@ -7,13 +7,13 @@
 
 ## Kluczowe prompty
 
-Pięć poleceń z pracy nad aplikacją przedstawiono w polskiej parafrazie.
+Poniżej pięć poleceń z pracy nad aplikacją, zredagowanych po polsku. Przy każdym doprecyzowano, jak sprawdzić efekt.
 
-1. Przygotuj fikcyjny PDF, na którym można samodzielnie sprawdzić podsumowanie i wynik JSON.
-2. Sprawdź limit żądań, CORS, informację o przekazywaniu tekstu do AI i miejsce przechowywania klucza API.
-3. Dodaj OCR dla zeskanowanych stron dokumentu.
-4. Wyrównaj wysokość kart wgrywania i wyniku. Długi wynik powinien przewijać się wewnątrz prawej karty.
-5. Porównaj gotowy projekt z briefem i wyjaśnij, jak kod przechodzi od wgrania pliku do eksportu wyniku.
+1. **Plik do samodzielnego testu.** Przygotuj PDF z krótką, fikcyjną ofertą. Podaj w niej cenę z walutą i termin ważności, żebym po pobraniu JSON mógł porównać kwotę i datę z oryginałem.
+2. **Dostęp do API.** Prześledź, co dzieje się po kliknięciu „Analizuj dokument”. Sprawdź, czy użytkownik wcześniej widzi, jakie dane trafią do Gemini, i gdzie backend odczytuje klucz API. Sprawdź też odpowiedź serwera na żądanie z obcej domeny oraz na przekroczenie limitu wywołań.
+3. **OCR w dokumencie mieszanym.** Dodaj obsługę PDF, w którym część stron ma warstwę tekstową, a jedna jest skanem. Uruchom OCR na stronie bez tekstu. W wyniku wskaż numer tej strony i sprawdź, czy informacja widoczna tylko na skanie trafiła do analizy.
+4. **Długi wynik na ekranie.** W widoku dwukolumnowym wyrównaj wysokość karty wyniku z kartą wgrywania. Otwórz długie podsumowanie, a potem zakładkę JSON. W obu przypadkach treść ma się przewijać wewnątrz karty, a przełącznik zakładek i przycisk pobierania mają pozostać widoczne.
+5. **Sprawdzenie przed oddaniem.** Przejdź na publicznym demo od wyboru testowego PDF do pobrania JSON. Zmierz czas do wyświetlenia wyniku i porównaj kwoty oraz daty z dokumentem. Wskaż rozbieżności i pokaż w kodzie, gdzie kończy się odczyt PDF, gdzie zaczyna się wywołanie Gemini i gdzie odpowiedź przechodzi walidację.
 
 Instrukcje wysyłane do Gemini są w `api/gemini.ts`. Określają m.in. język podsumowania, sposób opisu kwot i traktowanie tekstu dokumentu jako danych.
 
