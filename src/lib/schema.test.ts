@@ -26,6 +26,36 @@ describe("format wyniku z briefu", () => {
     ).toBe(false);
   });
 
+  it("liczy zdania z tytułami, odsyłaczami i numerem telefonu", () => {
+    const sentences = [
+      "Komisja omówiła raport z dr. Nowakiem.",
+      "Opinię wydał prof. Kowalski.",
+      "Projekt sprawdzili inż. Łukasz Wilk oraz mgr. Anna Lis.",
+      "Wynik podano w załączniku (zob. Tabela 2).",
+      "Dyżur zaczyna się ok. godz. 8 rano pod nr tel. +48 555 000 111.",
+    ];
+    const summary = sentences.join(" ");
+    expect(analysisSchema.parse({ ...example, summary }).summary).toBe(summary);
+    expect(
+      analysisSchema.safeParse({
+        ...example,
+        summary: sentences.slice(0, 2).join(" "),
+      }).success,
+    ).toBe(false);
+    expect(
+      analysisSchema.safeParse({
+        ...example,
+        summary: `${summary} Raport przyjęto.`,
+      }).success,
+    ).toBe(false);
+  });
+
+  it("zachowuje granice zdań po końcowym skrócie i między akapitami", () => {
+    const summary =
+      "W piśmie pominięto nr tel. Wymieniono tytuł prof.\nNastępny akapit dotyczy umowy.";
+    expect(analysisSchema.parse({ ...example, summary }).summary).toBe(summary);
+  });
+
   it("akceptuje brakujące dane jako null i puste tablice", () => {
     expect(
       analysisSchema.safeParse({

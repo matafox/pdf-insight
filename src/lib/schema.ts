@@ -61,9 +61,10 @@ const modelFields = {
   keywords: values,
 };
 
-// These abbreviations introduce a name or phrase. A year or company suffix can end a sentence.
+// Polish titles and references can precede a capitalized name on the same line.
 const polishPrefixes =
-  /(?<!\p{L})(ul|al|pl|im|art|ust|pkt|poz|np|m\.in|tj|tzw)\.(?=\s+\S)/giu;
+  /(?<!\p{L})(ul|al|pl|im|art|ust|pkt|poz|np|m\.in|tj|tzw|dr|prof|inż|mgr|zob)\.(?=[\p{Zs}\t]+\S)/giu;
+const polishNumberPrefixes = /(?<!\p{L})(tel|ok|godz)\.(?=[\p{Zs}\t]+\+?\d)/giu;
 
 const hasValidSummary = (analysis: {
   document: { language: string | null };
@@ -72,7 +73,9 @@ const hasValidSummary = (analysis: {
   const language = analysis.document.language ?? "pl";
   const text =
     language === "pl"
-      ? analysis.summary.replace(polishPrefixes, "$1")
+      ? analysis.summary
+          .replace(polishPrefixes, "$1")
+          .replace(polishNumberPrefixes, "$1")
       : analysis.summary;
   const segmenter = new Intl.Segmenter(language, { granularity: "sentence" });
   const sentences = Array.from(segmenter.segment(text), ({ segment }) =>
