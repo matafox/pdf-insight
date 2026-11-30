@@ -14,7 +14,7 @@ const currencies = new Set([
 ]);
 const languageCode = z
   .string()
-  .regex(/^[a-z]{2}$/)
+  .regex(/^[a-z]{2}$/, { abort: true })
   .refine((code) => names.of(code) !== undefined);
 const currencyCode = z
   .string()
@@ -61,16 +61,22 @@ const modelFields = {
   keywords: values,
 };
 
-const hasValidSummary = (document: {
+// These abbreviations introduce a name or phrase. A year or company suffix can end a sentence.
+const polishPrefixes =
+  /(?<!\p{L})(ul|al|pl|im|art|ust|pkt|poz|np|m\.in|tj|tzw)\.(?=\s+\S)/giu;
+
+const hasValidSummary = (analysis: {
   document: { language: string | null };
   summary: string;
 }) => {
-  const segmenter = new Intl.Segmenter(document.document.language ?? "pl", {
-    granularity: "sentence",
-  });
-  const sentences = Array.from(
-    segmenter.segment(document.summary),
-    ({ segment }) => segment.trim(),
+  const language = analysis.document.language ?? "pl";
+  const text =
+    language === "pl"
+      ? analysis.summary.replace(polishPrefixes, "$1")
+      : analysis.summary;
+  const segmenter = new Intl.Segmenter(language, { granularity: "sentence" });
+  const sentences = Array.from(segmenter.segment(text), ({ segment }) =>
+    segment.trim(),
   );
   const writtenSentences = sentences.filter((sentence) =>
     /\p{L}/u.test(sentence),

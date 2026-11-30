@@ -7,6 +7,25 @@ describe("format wyniku z briefu", () => {
     expect(analysisSchema.parse(example)).toEqual(example);
   });
 
+  it("liczy polskie zdania z adresami i zachowuje tekst podsumowania", () => {
+    const summary =
+      "Biuro mieści się przy ul. Portowej 18 i al. Solidarności 3. Usługę świadczy Forma S.A. Umowę podpisano w 2026 r. Oferta obejmuje szkolenie. Koszt ustalono w umowie.";
+    expect(analysisSchema.parse({ ...example, summary }).summary).toBe(summary);
+    expect(
+      analysisSchema.safeParse({
+        ...example,
+        summary: `${summary} Termin minął.`,
+      }).success,
+    ).toBe(false);
+    expect(
+      analysisSchema.safeParse({
+        ...example,
+        summary:
+          "Biuro mieści się przy ul. Portowej 18. Usługę świadczy Forma S.A.",
+      }).success,
+    ).toBe(false);
+  });
+
   it("akceptuje brakujące dane jako null i puste tablice", () => {
     expect(
       analysisSchema.safeParse({

@@ -50,10 +50,16 @@ describe("API analizy", () => {
     expect(input.pages).not.toBe(pages);
   });
 
-  it("ponawia błędny wynik dokładnie raz", async () => {
+  it.each([
+    "niepoprawny JSON",
+    JSON.stringify({
+      ...modelResult,
+      document: { ...document, language: "język polski" },
+    }),
+  ])("ponawia błędny wynik dokładnie raz (przypadek %#)", async (invalid) => {
     const fetch = vi
       .fn()
-      .mockResolvedValueOnce(providerResponse("niepoprawny JSON"))
+      .mockResolvedValueOnce(providerResponse(invalid))
       .mockResolvedValueOnce(providerResponse(JSON.stringify(modelResult)));
     vi.stubGlobal("fetch", fetch);
     expect((await handleAnalysis(request(), settings)).status).toBe(200);
