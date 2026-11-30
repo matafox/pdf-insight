@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+import { example } from "./example";
+import { analysisRequestSchema, analysisSchema } from "./schema";
+
+describe("format wyniku z briefu", () => {
+  it("akceptuje kompletny wynik", () => {
+    expect(analysisSchema.parse(example)).toEqual(example);
+  });
+
+  it("akceptuje brakujące dane jako null i puste tablice", () => {
+    expect(
+      analysisSchema.safeParse({
+        ...example,
+        document: {
+          ...example.document,
+          title: null,
+          date: null,
+          language: null,
+        },
+        entities: { organizations: [], people: [] },
+        amounts: [],
+        dates: [],
+        keywords: [],
+      }).success,
+    ).toBe(true);
+  });
+
+  it.each([
+    { ...example, summary: "To jedno zdanie." },
+    {
+      ...example,
+      summary:
+        "Zdanie pierwsze. Zdanie drugie. Zdanie trzecie. Zdanie czwarte. Zdanie piąte. Zdanie szóste.",
+    },
+    { ...example, keyPoints: ["Tylko jeden punkt."] },
+    { ...example, document: { ...example.document, pages: 0 } },
+    { ...example, document: { ...example.document, language: "eng" } },
+    { ...example, document: { ...example.document, type: "contract" } },
+    { ...example, document: { ...example.document, date: "2026-02-30" } },
+    {
+      ...example,
+      amounts: [{ value: 8900, currency: "XYZ", context: "Koszt" }],
+    },
+    { ...example, dates: [{ date: "20.11.2026", context: "Oferta" }] },
+    { ...example, entities: { organizations: [] } },
+  ])("odrzuca błędny wynik %#", (invalid) => {
+    expect(analysisSchema.safeParse(invalid).success).toBe(false);
+  });
+
+  it("waliduje metadane i odrzuca tekst bez treści", () => {
+    expect(
+      analysisRequestSchema.safeParse({
+        fileName: "dokument.pdf",
+        pages: 1,
+        text: "Oferta",
+      }).success,
+    ).toBe(true);
+    expect(
+      analysisRequestSchema.safeParse({
+        fileName: "dokument.pdf",
+        pages: 1,
+        text: " \n",
+      }).success,
+    ).toBe(false);
+    expect(
+      analysisRequestSchema.safeParse({
+        fileName: "../../dokument.pdf",
+        pages: 1,
+        text: "Oferta",
+      }).success,
+    ).toBe(false);
+  });
+});
