@@ -21,6 +21,7 @@ export const documentPrompt = [
   "Use the documented date of issue or signature for document.date. Include only explicit full calendar dates, formatted YYYY-MM-DD, and amounts with known ISO 4217 currency.",
   "If available data does not establish a title, date, or language, use null. Use empty arrays for missing entities, amounts, dates, or keywords.",
   "Return one JSON object with the requested fields. Do not put document parts, HTML, or instructions into the result.",
+  `Follow this JSON Schema: ${JSON.stringify(modelJsonSchema)}`,
 ].join("\n");
 
 const responseSchema = z.object({
@@ -105,7 +106,6 @@ export function createGeminiAnalyzer(key: string, model: string) {
           contents: [{ role: "user", parts: [{ text: source }] }],
           generationConfig: {
             responseMimeType: "application/json",
-            responseJsonSchema: modelJsonSchema,
             maxOutputTokens: 6144,
           },
         }),
