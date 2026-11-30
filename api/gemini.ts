@@ -41,10 +41,41 @@ const responseSchema = z.object({
     .min(1),
 });
 
+const providerErrorSchema = z.object({
+  error: z.object({
+    message: z.string().optional(),
+    status: z.string().optional(),
+  }),
+});
+
+type ProviderProblem = "credentials" | "model" | "request" | "temporary";
+
 export class ProviderError extends Error {
-  constructor(readonly status: number) {
+  constructor(
+    readonly status: number,
+    readonly problem: ProviderProblem = "temporary",
+  ) {
     super("Gemini request failed");
   }
+}
+
+async function readProviderError(response: Response) {
+  const parsed = providerErrorSchema.safeParse(
+    await response.json().catch(() => null),
+  );
+  const message = parsed.success ? (parsed.data.error.message ?? "") : "";
+  if (
+    response.status === 401 ||
+    response.status === 403 ||
+    /api key|permission.denied|consumer.invalid/i.test(message)
+  ) {
+    return new ProviderError(response.status, "credentials");
+  }
+  if (response.status === 404)
+    return new ProviderError(response.status, "model");
+  if (response.status === 400)
+    return new ProviderError(response.status, "request");
+  return new ProviderError(response.status);
 }
 
 export function createGeminiAnalyzer(key: string, model: string) {
@@ -76,15 +107,12 @@ export function createGeminiAnalyzer(key: string, model: string) {
             responseMimeType: "application/json",
             responseJsonSchema: modelJsonSchema,
             maxOutputTokens: 6144,
-            ...(model.startsWith("gemini-3") && {
-              thinkingConfig: { thinkingLevel: "minimal" },
-            }),
           },
         }),
         signal,
       });
 
-      if (!response.ok) throw new ProviderError(response.status);
+      if (!response.ok) throw await readProviderError(response);
 
       const envelope = responseSchema.safeParse(
         await response.json().catch(() => null),

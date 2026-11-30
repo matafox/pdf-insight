@@ -175,14 +175,19 @@ export async function handleAnalysis(request: Request, settings: Settings) {
         "Limit usługi AI został osiągnięty. Spróbuj ponownie za chwilę.",
       );
     }
-    if (
-      cause instanceof ProviderError &&
-      [400, 401, 403, 404].includes(cause.status)
-    ) {
-      return error(
-        503,
-        "Usługa AI jest chwilowo niedostępna. Spróbuj ponownie później.",
-      );
+    if (cause instanceof ProviderError) {
+      if (cause.problem === "credentials") {
+        return error(
+          503,
+          "Google Gemini odrzucił konfigurację dostępu do API.",
+        );
+      }
+      if (cause.problem === "model") {
+        return error(503, "Wybrany model Google Gemini jest niedostępny.");
+      }
+      if (cause.problem === "request") {
+        return error(502, "Google Gemini odrzucił format zapytania.");
+      }
     }
     return error(
       502,
