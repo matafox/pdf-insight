@@ -59,7 +59,7 @@ npm run build
 | `ALLOWED_ORIGIN` | Netlify Functions lub lokalny `.env`                   | Dokładny origin frontendu, bez ścieżki. Produkcyjnie domyślnie `https://matafox.github.io`.          |
 | `VITE_API_URL`   | Zmienna repozytorium GitHub Actions lub lokalny `.env` | Publiczny adres endpointu. Workflow domyślnie używa backendu projektu. Lokalnie może pozostać pusta. |
 
-Połącz repozytorium z Netlify i dodaj sekret w zakresie Functions. Ustaw w GitHub **Settings → Pages → Source → GitHub Actions**. Push do `main` uruchamia publikację.
+Połącz repozytorium z Netlify i dodaj sekret w zakresie Functions. Netlify udostępnia `/api/analyze`, a jego strona główna przekierowuje do demo na GitHub Pages. Ustaw w GitHub **Settings → Pages → Source → GitHub Actions**. Push do `main` uruchamia publikację.
 
 ## Ograniczenia
 
