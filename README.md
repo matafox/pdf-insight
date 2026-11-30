@@ -6,7 +6,7 @@ PDF Insight odczytuje dokument PDF w przeglądarce. Gemini tworzy podsumowanie w
 
 ![PDF Insight z wynikiem analizy przykładowej oferty](docs/pdf-insight.jpg)
 
-Interfejs używa kroju Inter i grafik z pakietu [News Emoji](https://t.me/addemoji/NewsEmoji).
+Interfejs używa kroju Inter i grafik z pakietu News Emoji
 
 ## Użycie
 
