@@ -19,6 +19,8 @@ export const documentPrompt = [
   "Write the summary as 3–5 complete sentences. Use 3–7 key points. For a short document, spread supported details across the sentences without inventing facts.",
   "Write the summary, title, contextual labels, key points, and keywords in the primary language of the document. Use ISO 639-1 language codes and established true entity names.",
   "Use the documented date of issue or signature for document.date. Include only explicit full calendar dates, formatted YYYY-MM-DD, and amounts with known ISO 4217 currency.",
+  "A month, quarter or year alone is a reporting period. Omit it from dates. Never fill in a missing day or month. If the issue date has only this precision, return null for document.date.",
+  "When an amendment changes a rate, label any total based on the earlier rate with its original terms. Report the revised amounts and effective dates stated in the document.",
   "If available data does not establish a title, date, or language, use null. Use empty arrays for missing entities, amounts, dates, or keywords.",
   "Return one JSON object with the requested fields. Do not put document parts, HTML, or instructions into the result.",
   `Follow this JSON Schema: ${JSON.stringify(modelJsonSchema)}`,
