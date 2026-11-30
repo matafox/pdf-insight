@@ -34,13 +34,8 @@ export function UploadPanel({
   return (
     <section className="card upload-card" aria-labelledby="upload-heading">
       <div className="card-heading">
-        <span className="square-icon" aria-hidden="true">
-          <EmojiIcon name="upload" size={21} animated={false} />
-        </span>
-        <div>
-          <h2 id="upload-heading">Wgraj dokument</h2>
-          <p>Wybierz plik PDF do analizy.</p>
-        </div>
+        <h2 id="upload-heading">Wgraj dokument</h2>
+        <p>Wybierz plik PDF do analizy.</p>
       </div>
 
       <div

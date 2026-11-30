@@ -13,7 +13,7 @@ export type AnalysisStatus =
   | { kind: "reading"; ocr?: { page: number; total: number } }
   | { kind: "analyzing" }
   | { kind: "error"; message: string }
-  | { kind: "success"; outcome: Outcome };
+  | { kind: "success"; outcome: Outcome; historyEntryId?: string };
 
 const typeNames = {
   faktura: "Faktura",
@@ -178,6 +178,7 @@ function ResultView({
       <div className="result-toolbar">
         <div
           className="tabs"
+          data-view={tab}
           role="tablist"
           aria-label="Format wyniku"
           onKeyDown={handleTabs}
@@ -275,17 +276,12 @@ export function AnalysisPanel({
       aria-busy={pending}
     >
       <div className="card-heading results-heading">
-        <span className="square-icon" aria-hidden="true">
-          <EmojiIcon name="search" size={22} />
-        </span>
-        <div>
-          <h2 id="results-heading">Wynik analizy</h2>
-          <p>Podsumowanie i dane w formacie JSON.</p>
-        </div>
+        <h2 id="results-heading">Wynik analizy</h2>
+        <p>Podsumowanie i dane w formacie JSON.</p>
       </div>
       {status.kind === "success" ? (
         <ResultView
-          key={status.outcome.result.document.fileName}
+          key={status.historyEntryId ?? status.outcome.result.document.fileName}
           outcome={status.outcome}
           onCopy={onCopy}
           onDownload={onDownload}

@@ -119,11 +119,6 @@ p {
 .upload-card {
   padding: 22px;
 }
-.card-heading {
-  display: flex;
-  gap: 11px;
-  align-items: center;
-}
 .card-heading h2 {
   font-size: 17px;
   font-weight: 720;
@@ -136,16 +131,6 @@ p {
   line-height: 1.4;
   margin-top: 4px;
 }
-.square-icon {
-  display: grid;
-  place-items: center;
-  background: var(--lavender);
-  border-radius: 11px;
-  width: 41px;
-  height: 41px;
-  flex: 0 0 auto;
-}
-
 .dropzone {
   display: flex;
   flex-direction: column;
@@ -479,25 +464,47 @@ p {
   border-bottom: 1px solid #edf0f6;
 }
 .tabs {
-  display: inline-flex;
-  padding: 3px;
-  gap: 2px;
+  --tab-inset: 3px;
+  --tab-gap: 2px;
+  --json-width: 4.25em;
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: max-content var(--json-width);
+  padding: var(--tab-inset);
+  gap: var(--tab-gap);
+  font-size: 12px;
   border-radius: 8px;
   background: #f2f0fa;
 }
+.tabs::before {
+  content: "";
+  position: absolute;
+  inset: var(--tab-inset);
+  inset-inline-end: calc(var(--tab-inset) + var(--tab-gap) + var(--json-width));
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 1px 3px #28204a1a;
+  pointer-events: none;
+  transition-property: inset-inline-start, inset-inline-end;
+  transition-duration: 240ms;
+  transition-timing-function: cubic-bezier(0.22, 0.75, 0.24, 1);
+}
+.tabs[data-view="json"]::before {
+  inset-inline-start: calc(100% - var(--tab-inset) - var(--json-width));
+  inset-inline-end: var(--tab-inset);
+}
 .tabs button {
+  position: relative;
   border: 0;
   border-radius: 6px;
   padding: 7px 9px;
   background: transparent;
   color: var(--muted);
-  font-size: 12px;
   font-weight: 650;
+  transition: color 160ms ease;
 }
 .tabs button[aria-selected="true"] {
   color: var(--accent);
-  background: #fff;
-  box-shadow: 0 1px 3px #28204a1a;
 }
 .detail-section {
   margin-top: 13px;

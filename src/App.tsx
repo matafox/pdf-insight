@@ -138,7 +138,7 @@ export function App() {
             aria-controls={historyId}
             onClick={() => setHistoryOpen((open) => !open)}
           >
-            <EmojiIcon name="history" size={17} animated={false} /> Historia
+            Historia
           </button>
         </div>
         <div className="shell">
@@ -157,7 +157,11 @@ export function App() {
               updateHistory({ enabled: history.enabled, entries: [] })
             }
             onOpen={(entry) => {
-              setStatus({ kind: "success", outcome: entry });
+              setStatus({
+                kind: "success",
+                outcome: entry,
+                historyEntryId: entry.id,
+              });
               closeHistory();
             }}
           />
@@ -208,8 +212,11 @@ export function App() {
           </p>
         )}
         <footer className="shell-footer">
-          <EmojiIcon name="shield" size={16} /> Plik źródłowy pozostaje w Twojej
-          przeglądarce.
+          <EmojiIcon name="shield" size={16} />
+          <span>
+            PDF pozostaje na urządzeniu. Po uruchomieniu analizy Gemini
+            otrzymuje odczytany tekst.
+          </span>
         </footer>
       </main>
     </>
