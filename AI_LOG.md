@@ -7,11 +7,11 @@
 
 ## Kluczowe prompty
 
-Poniżej zebrano pięć poleceń z pracy nad aplikacją, w polskiej parafrazie.
+Pięć poleceń z pracy nad aplikacją przedstawiono w polskiej parafrazie. Dwa z nich przytoczono również w oryginalnej pisowni.
 
-1. Przygotuj fikcyjny PDF, na którym można samodzielnie sprawdzić podsumowanie i wynik JSON.
+1. Przygotuj fikcyjny PDF, na którym można samodzielnie sprawdzić podsumowanie i wynik JSON. Oryginalne polecenie brzmiało „згенеруй мені файл шоб я сам перевірив як це працює”.
 2. Sprawdź limit żądań, CORS, informację o przekazywaniu tekstu do AI i miejsce przechowywania klucza API.
-3. Dodaj OCR dla zeskanowanych stron dokumentu.
+3. Dodaj OCR dla zeskanowanych stron dokumentu. Oryginalne polecenie brzmiało „так додай ocr чи це буде важко ?”.
 4. Wyrównaj wysokość kart wgrywania i wyniku. Długi wynik powinien przewijać się wewnątrz prawej karty.
 5. Porównaj gotowy projekt z briefem i wyjaśnij, jak kod przechodzi od wgrania pliku do eksportu wyniku.
 
@@ -29,5 +29,7 @@ Instrukcje wysyłane do Gemini są w `api/gemini.ts`. Określają m.in. język p
 | `Intl.Segmenter` dzielił polski adres po `ul.`. Pełna nazwa języka w odpowiedzi Gemini mogła też przerwać walidację wyjątkiem.                                 | Test z pięcioma zdaniami zawierającymi adres oraz test API z wartością `język polski`. | Podczas liczenia zdań normalizujemy typowe polskie skróty. Niepoprawny format kodu języka kończy walidację pola przed wywołaniem `Intl`, a backend wykonuje jedną ponowną próbę. |
 
 W próbie z tabelą miesięczną Gemini przypisał okresom pierwszy dzień miesiąca. Walidacja formatu daty to dopuściła. Porównanie pobranego JSON z tabelą ujawniło brak dnia w źródle. Doprecyzowano instrukcję modelu, aby pomijał okresy podane z dokładnością do miesiąca, kwartału lub roku.
+
+Ten sam prompt sprawdzono przez publiczne API na dwóch dodatkowych, fikcyjnych dokumentach. Dla angielskiego raportu terenowego Gemini zwrócił liczbę 47 zaobserwowanych ptaków i pustą listę kwot. Dla francuskiej faktury poprawnie rozróżnił cenę jednostkową 105 EUR i łączną należność 210 EUR.
 
 Testy sprawdzają m.in. poprawność schematu, blokadę obcych originów, oddzielenie treści dokumentu od instrukcji i dokładnie jedno ponowienie wadliwej odpowiedzi.
