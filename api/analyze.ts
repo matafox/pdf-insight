@@ -6,6 +6,7 @@ import {
   type ModelAnalysis,
 } from "../src/lib/schema";
 import { createGeminiAnalyzer, ProviderError } from "./gemini";
+import { createDateEvidenceChecker } from "./date-evidence";
 
 const CHUNK_SIZE = 60_000;
 const MAX_BODY_BYTES = MAX_DOCUMENT_CHARACTERS * 6 + 4_096;
@@ -63,18 +64,25 @@ async function analyzeDocument(
     );
     result = await analyze(
       JSON.stringify(extracted),
-      "The user data contains partial extractions from one document, in page order. Merge the facts, remove duplicate entries and prefer evidence from the main document or explicit amendments. Use a single summary for the entire document.",
+      "The user data contains partial extractions from one document, in page order. Merge the facts, remove duplicate entries and prefer evidence from the main document or explicit amendments. Carry the original date excerpts over verbatim. Use a single summary for the entire document.",
       signal,
     );
   }
 
+  const { date, dateEvidence, ...document } = result.document;
+  const supportsDate = createDateEvidenceChecker(input.text, document.language);
   return analysisSchema.parse({
     ...result,
     document: {
       fileName: input.fileName,
       pages: input.pages,
-      ...result.document,
+      ...document,
+      date:
+        date && dateEvidence && supportsDate(date, dateEvidence) ? date : null,
     },
+    dates: result.dates
+      .filter((entry) => supportsDate(entry.date, entry.evidence))
+      .map(({ date, context }) => ({ date, context })),
   });
 }
 

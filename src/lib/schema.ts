@@ -26,6 +26,7 @@ const shortText = z
   .max(240)
   .refine((value) => value.trim().length > 0);
 const values = z.array(shortText).max(40);
+const maxDates = 60;
 
 const modelDocumentSchema = z.strictObject({
   language: languageCode.nullable(),
@@ -57,7 +58,7 @@ const modelFields = {
         context: shortText,
       }),
     )
-    .max(60),
+    .max(maxDates),
   keywords: values,
 };
 
@@ -88,7 +89,15 @@ const hasValidSummary = (analysis: {
 };
 
 export const modelSchema = z
-  .strictObject({ document: modelDocumentSchema, ...modelFields })
+  .strictObject({
+    ...modelFields,
+    document: modelDocumentSchema.extend({
+      dateEvidence: shortText.nullable(),
+    }),
+    dates: z
+      .array(modelFields.dates.element.extend({ evidence: shortText }))
+      .max(maxDates),
+  })
   .refine(hasValidSummary, {
     path: ["summary"],
     message: "Expected 3–5 sentences.",
