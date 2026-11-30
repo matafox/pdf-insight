@@ -1,0 +1,4 @@
+dist/
+coverage/
+.netlify/
+package-lock.json
